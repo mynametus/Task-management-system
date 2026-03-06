@@ -3,8 +3,8 @@ import "./globals.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "Task Management",
-  description: "Task Management System",
+  title: "TaskFlow – Task Management",
+  description: "Manage your tasks efficiently with TaskFlow.",
 };
 
 export default function RootLayout({

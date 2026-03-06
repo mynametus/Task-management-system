@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { AppSidebar } from "@/components/app-sidebar";
+import { AuthProvider } from "@/lib/auth-context";
+import { authApi, type User } from "@/lib/api";
 
 export default function DashboardLayout({
   children,
@@ -10,35 +12,31 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
     if (!token) {
       router.replace("/login");
+      return;
     }
+    authApi.me().then(setUser).catch(() => setUser(null));
   }, [router]);
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
+    if (typeof window !== "undefined") localStorage.removeItem("token");
     router.replace("/login");
     router.refresh();
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="border-b border-neutral-200 dark:border-neutral-700 px-4 py-3 flex items-center justify-between">
-        <Link href="/dashboard" className="font-semibold text-lg">
-          Task Management
-        </Link>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
-        >
-          Log out
-        </button>
-      </header>
-      <main className="flex-1 p-4 md:p-6">{children}</main>
-    </div>
+    <AuthProvider user={user}>
+      <div className="flex h-screen bg-background">
+        <AppSidebar user={user} onLogout={handleLogout} />
+        <div className="flex flex-1 flex-col overflow-hidden">
+          {children}
+        </div>
+      </div>
+    </AuthProvider>
   );
 }
