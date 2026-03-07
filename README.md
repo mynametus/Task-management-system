@@ -153,7 +153,7 @@ Trạng thái task: `TODO` | `IN_PROGRESS` | `REVIEW` | `DONE`.
 
 ## Deploy trên Vercel
 
-1. Import repo vào [Vercel](https://vercel.com). Root directory trong `vercel.json` là `app`.
+1. Import repo vào [Vercel](https://vercel.com). Khi tạo project, chọn **Root Directory** = `app` (trong bước cấu hình import).
 2. Thêm **Environment Variables**:
    - `DATABASE_URL` — PostgreSQL (Vercel Postgres, Neon, Supabase, Railway, …)
    - `JWT_SECRET` — secret đủ mạnh cho JWT
