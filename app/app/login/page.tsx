@@ -4,11 +4,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Kanban, Mail, Lock } from "lucide-react";
-import { authApi } from "@/lib/api";
+import { authService } from "@/lib/services/auth.service";
+import { useAuthStore } from "@/lib/auth-store";
 import { cn } from "@/lib/utils";
 
 export default function LoginPage() {
   const router = useRouter();
+  const setAuth = useAuthStore((s) => s.setAuth);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -19,11 +21,11 @@ export default function LoginPage() {
     setError("");
     setIsLoading(true);
     try {
-      const { access_token } = await authApi.login(email, password);
-      if (typeof window !== "undefined") localStorage.setItem("token", access_token);
+      const { user, access_token } = await authService.login(email, password);
+      setAuth(access_token, user);
       router.push("/dashboard");
       router.refresh();
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setIsLoading(false);

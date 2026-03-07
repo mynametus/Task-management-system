@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import type { User } from "@/lib/api";
+import type { User } from "@/types";
 
 const AuthContext = createContext<User | null>(null);
 

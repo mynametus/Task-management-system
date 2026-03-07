@@ -2,20 +2,11 @@
   "name": "task-management",
   "version": "0.1.0",
   "private": true,
-  "workspaces": [
-    "app",
-    "src"
-  ],
+  "workspaces": ["app"],
   "scripts": {
-    "dev": "concurrently -n fe,be -c blue,green \"npm run dev -w app\" \"npm run start:dev -w src\"",
-    "dev:app": "npm run dev -w app",
-    "dev:src": "npm run start:dev -w src",
+    "dev": "npm run dev -w app",
     "build": "npm run build -w app",
-    "build:src": "npm run build -w src",
     "start": "npm run start -w app"
-  },
-  "devDependencies": {
-    "concurrently": "^9.1.2"
   },
   "engines": {
     "node": ">=18"

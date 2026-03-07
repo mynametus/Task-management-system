@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import useSWR from "swr";
 import { CheckCircle2, Clock, ListTodo, AlertCircle } from "lucide-react";
-import { tasksApi } from "@/lib/api";
-import { useAuth } from "@/lib/auth-context";
-import { AppHeader } from "@/components/app-header";
-import { TaskCard } from "@/components/task-card";
-import { TaskDetailModal } from "@/components/task-detail-modal";
+import { useAuthStore } from "@/lib/auth-store";
+import { tasksService } from "@/lib/services/tasks.service";
+import { AppHeader } from "@/components/layout/app-header";
+import { TaskCard } from "@/components/tasks/task-card";
+import { TaskDetailModal } from "@/components/tasks/task-detail-modal";
 import { cn } from "@/lib/utils";
 
 const statsConfig = [
@@ -38,14 +38,11 @@ const statsConfig = [
 ];
 
 export default function DashboardPage() {
-  const user = useAuth();
+  const user = useAuthStore((s) => s.user);
   const [search, setSearch] = useState("");
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
 
-  const { data: tasks = [], isLoading } = useQuery({
-    queryKey: ["tasks", search || undefined],
-    queryFn: () => tasksApi.list(search ? { search } : undefined),
-  });
+  const { data: tasks = [], isLoading } = useSWR("tasks-dashboard", () => tasksService.list());
 
   const totalTasks = tasks.length;
   const inProgress = tasks.filter((t) => t.status === "IN_PROGRESS").length;

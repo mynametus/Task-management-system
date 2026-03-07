@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Kanban, Mail, Lock, User } from "lucide-react";
-import { authApi } from "@/lib/api";
+import { authService } from "@/lib/services/auth.service";
+import { useAuthStore } from "@/lib/auth-store";
 import { cn } from "@/lib/utils";
 
 export default function RegisterPage() {
@@ -15,6 +16,7 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const setAuth = useAuthStore((s) => s.setAuth);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,11 +27,11 @@ export default function RegisterPage() {
     }
     setIsLoading(true);
     try {
-      const { access_token } = await authApi.register(email, password, name || undefined);
-      if (typeof window !== "undefined") localStorage.setItem("token", access_token);
+      const { user, access_token } = await authService.register(email, password, name || undefined);
+      setAuth(access_token, user);
       router.push("/dashboard");
       router.refresh();
-    } catch (err) {
+    } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Registration failed");
     } finally {
       setIsLoading(false);
